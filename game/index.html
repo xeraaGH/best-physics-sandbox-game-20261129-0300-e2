@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chainworks — Build the Machine, Pull the Trigger</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #17100a; }
+  body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; color: #241708; }
+  #app { width: 1280px; height: 800px; margin: 0 auto; display: flex; flex-direction: column; background: #f5ead2; }
+  /* ---- header ---- */
+  header { height: 56px; flex: 0 0 56px; display: flex; align-items: center; gap: 16px; padding: 0 16px;
+    background: linear-gradient(#3b2a1a, #2e2114); color: #f5ead2; border-bottom: 3px solid #c0392b; }
+  header .logo { font-size: 26px; font-weight: 900; letter-spacing: 2px; }
+  header .logo span { color: #e8b23a; }
+  header .tag { font-size: 13px; color: #d9c8a3; font-style: italic; }
+  header .spacer { flex: 1; }
+  .stat { text-align: center; min-width: 74px; }
+  .stat b { display: block; font-size: 19px; color: #ffd34d; line-height: 1.1; }
+  .stat i { font-size: 10px; font-style: normal; letter-spacing: 1px; color: #d9c8a3; text-transform: uppercase; }
+  /* ---- middle row ---- */
+  #middle { flex: 1; display: flex; min-height: 0; }
+  #stage { width: 980px; height: 644px; flex: 0 0 980px; position: relative; background: #2e2114; }
+  #game { width: 980px; height: 644px; display: block; cursor: crosshair; }
+  /* ---- side panel ---- */
+  #side { width: 300px; flex: 0 0 300px; background: #efe0bd; border-left: 3px solid #8a6134;
+    padding: 12px; display: flex; flex-direction: column; gap: 10px; overflow: hidden; }
+  #side h2 { margin: 0; font-size: 13px; letter-spacing: 2px; text-transform: uppercase; color: #6e4520; }
+  .contract { display: flex; align-items: center; gap: 8px; width: 100%; text-align: left; padding: 8px 10px;
+    background: #f8f1dd; border: 2px solid #c9b896; border-radius: 8px; cursor: pointer; font: inherit; }
+  .contract:hover { border-color: #8a6134; }
+  .contract.active { border-color: #c0392b; background: #fff7e0; box-shadow: 0 0 0 1px #c0392b; }
+  .contract .num { font-weight: 900; font-size: 18px; color: #c0392b; width: 20px; }
+  .contract .nm { flex: 1; font-weight: 700; font-size: 14px; }
+  .contract .st { font-size: 15px; color: #e8b23a; letter-spacing: 1px; white-space: nowrap; }
+  #detail { background: #fff7e0; border: 2px solid #c9b896; border-radius: 8px; padding: 10px; }
+  #detail .goal { font-weight: 700; font-size: 14px; margin-bottom: 4px; }
+  #detail .hint { font-size: 12px; color: #6e5a3a; line-height: 1.4; }
+  #detail .par { font-size: 12px; margin-top: 6px; color: #3d7a44; font-weight: 700; }
+  #progress { font-size: 13px; font-weight: 700; color: #241708; }
+  #trigger { width: 100%; padding: 14px; font-size: 22px; font-weight: 900; letter-spacing: 2px; color: #fff;
+    background: linear-gradient(#e74c3c, #a93226); border: 3px solid #7b241c; border-radius: 12px; cursor: pointer;
+    box-shadow: 0 4px 0 #7b241c; }
+  #trigger:active { transform: translateY(3px); box-shadow: 0 1px 0 #7b241c; }
+  #trigger:disabled { background: linear-gradient(#9a9a9a, #6f6f6f); border-color: #555; box-shadow: 0 4px 0 #555; cursor: default; }
+  #reset { width: 100%; padding: 9px; font-size: 14px; font-weight: 700; color: #241708; background: #e8d9b8;
+    border: 2px solid #8a6134; border-radius: 8px; cursor: pointer; }
+  #reset:hover { background: #f2e6c9; }
+  #chainlog { flex: 1; min-height: 0; overflow: hidden; background: #f8f1dd; border: 2px solid #c9b896; border-radius: 8px; padding: 8px 10px; }
+  #chainlog h3 { margin: 0 0 4px; font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: #6e4520; }
+  #chainlog ul { margin: 0; padding: 0 0 0 16px; font-size: 12.5px; line-height: 1.55; color: #4a3624; }
+  #chainlog .empty { color: #a08a68; font-size: 12.5px; }
+  /* ---- toolbar ---- */
+  #toolbar { flex: 0 0 100px; display: flex; align-items: stretch; gap: 8px; padding: 10px 12px;
+    background: linear-gradient(#4a3624, #3b2a1a); border-top: 3px solid #8a6134; }
+  .part { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+    background: #f5ead2; border: 2px solid #8a6134; border-radius: 10px; cursor: pointer; font: inherit; padding: 4px 2px; position: relative; }
+  .part:hover { background: #fff7e0; }
+  .part.active { border-color: #c0392b; box-shadow: 0 0 0 2px #c0392b inset; background: #fff7e0; }
+  .part .ic { font-size: 26px; line-height: 1; }
+  .part .nm { font-size: 12px; font-weight: 700; }
+  .part .key { position: absolute; top: 3px; right: 6px; font-size: 10px; font-weight: 800; color: #8a6134;
+    border: 1px solid #c9b896; border-radius: 4px; padding: 0 4px; background: #efe0bd; }
+  .part .cost { font-size: 10px; color: #6e5a3a; }
+  #keys { flex: 0 0 150px; color: #d9c8a3; font-size: 11px; line-height: 1.6; padding: 4px 0 0 6px; }
+  #keys b { color: #ffd34d; }
+  #status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="logo">⚙ CHAIN<span>WORKS</span></div>
+    <div class="tag">Build the machine. Pull the trigger. Watch it work.</div>
+    <div class="spacer"></div>
+    <div class="stat"><b id="stat-parts">0</b><i>parts</i></div>
+    <div class="stat"><b id="stat-chain">0</b><i>chain links</i></div>
+    <div class="stat"><b id="stat-stars">0★</b><i>of 15 stars</i></div>
+  </header>
+  <div id="middle">
+    <div id="stage"><canvas id="game" width="980" height="644" aria-label="Chainworks workbench: build a chain-reaction machine and trigger it"></canvas></div>
+    <aside id="side">
+      <h2>Contracts — pick a job</h2>
+      <div id="contracts"></div>
+      <div id="detail">
+        <div class="goal" id="detail-goal"></div>
+        <div class="hint" id="detail-hint"></div>
+        <div class="par" id="detail-par"></div>
+        <div id="progress"></div>
+      </div>
+      <button id="trigger">▶&nbsp;TRIGGER</button>
+      <button id="reset">↺&nbsp;Reset &amp; rebuild</button>
+      <div id="chainlog"><h3>Chain log</h3><div class="empty" id="chainlog-empty">Nothing moving yet — trigger the machine to start the chain.</div><ul id="chainlog-list"></ul></div>
+    </aside>
+  </div>
+  <div id="toolbar"></div>
+</div>
+<p id="status" role="status" aria-live="polite"></p>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
